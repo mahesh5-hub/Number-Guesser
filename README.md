@@ -1,10 +1,25 @@
-# Number Guessing Game (v1 — C++ CLI)
+# Binary Pool — Number Guessing Game
 
-A small C++ CLI game that guesses the integer you're thinking of using binary search.
+An interactive Akinator-style binary search guessing game hosted by Deadpool, his variants (Lady Deadpool, Dogpool, Cowboy Deadpool), and a reluctant Wolverine.
 
-You pick any range `[l, r]`. On each turn, the guesser shows the narrowed interval, how many numbers remain, and the exact worst-case number of steps left (`ceil(log2(r - l + 1))`).
+Pick any integer range `[l, r]`, answer with clickable buttons (or keyboard shortcuts), and watch the search space shrink live with the exact worst-case step count left (`ceil(log2(r - l + 1))`).
 
-## Build and Run
+Includes both:
+- **Interactive Web Game** (`index.html`) — zero build step, works offline or directly on GitHub Pages.
+- **C++ CLI Version** (`number_guessing.cpp`) — the original terminal version with overflow-safe 64-bit `long long` math.
+
+## Play the Web Game
+
+Open `index.html` in any browser (or enable **GitHub Pages** on this repo to share a live link).
+
+### Features
+- **5 switchable hosts**: Classic Deadpool, Lady Deadpool, Dogpool, Cowboy Deadpool, and Wolverine — each with custom vector comic-book art, theme colors, status tags, quips, and occasional off-screen banter cameos.
+- **Click or keyboard controls**: `<` Lower (`←`), `=` Exact (`Enter`), `>` Higher (`→`), `>=` At Least (`↑`), plus Undo (`Z`).
+- **Live math & visualizer**: Shrinking range bar, exact midpoint marker, remaining possibility count, and live `at most X steps` countdown powered by `BigInt` (no overflow even on huge ranges).
+- **Bluff detection & trace log**: Catches contradictory answers immediately if bounds cross, plus a toggleable step-by-step binary search trace log.
+- **Number easter eggs & optional SFX**: Special reactions for classic numbers and lightweight Web Audio sound effects (toggleable).
+
+## Build and Run the C++ CLI Version
 
 ```bash
 g++ -std=c++17 -O2 -Wall -Wextra number_guessing.cpp -o guess
@@ -18,53 +33,12 @@ g++ -std=c++17 -O2 -Wall -Wextra number_guessing.cpp -o guess.exe
 .\guess.exe
 ```
 
-## Controls
-
-| Input | Meaning |
-| --- | --- |
-| `<` | Your number is smaller than the guess |
-| `>` | Your number is bigger than the guess |
-| `>=` | Your number is greater than or equal to the guess |
-| `=` | Exact match |
-| `q` | Quit |
-
-## Example
-
-```text
-Think of an integer. Keep it to yourself.
-I'll narrow it down using binary search (type q anytime to exit).
-
-Your number lies between? (enter l r): 1 100
-
-Locked in [1, 100] (100 possible).
-I'll find it in at most 7 steps.
-Tell me: '<' smaller | '>' bigger | '>=' at least | '=' exact | 'q' quit
-
-[1..100 | 100 left | at most 7 steps left]
-Step 1 - is your number 51? <
-
-[1..50 | 50 left | at most 6 steps left]
-Step 2 - is your number 26? >=
-
-[26..50 | 25 left | at most 5 steps left]
-Step 3 - is your number 38? <
-
-[26..37 | 12 left | at most 4 steps left]
-Step 4 - is your number 32? >=
-
-[32..37 | 6 left | at most 3 steps left]
-Step 5 - is your number 35? >=
-
-[35..37 | 3 left | at most 2 steps left]
-Step 6 - is your number 36? >=
-
-[36..37 | 2 left | at most 1 step left]
-Step 7 - is your number 37? >=
-
-Got it. Your number is 37.
-Found in 7 steps (worst case was 7).
-```
-
 ## How It Works
 
-The search uses the upper-mid binary search split (`mid = left + (right - left + 1) / 2`, written overflow-safe for the full 64-bit `long long` range). Every step cuts the remaining interval roughly in half, catching contradictory answers immediately if the bounds cross.
+Both versions use the same upper-mid binary search split:
+
+```text
+mid = left + (right - left + 1) / 2
+```
+
+Every click removes roughly half the remaining numbers, guaranteeing the answer in at most `ceil(log2(r - l + 1))` steps.
